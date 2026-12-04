@@ -1,0 +1,1540 @@
+openapi: 3.1.0
+info:
+  title: Multilingual Cooperative Governance & Legal Assistance Chatbot API
+  version: 1.0.0
+  description: |
+    API for the citizen assistance platform that helps citizens navigate government and cooperative services
+    through guided, multilingual conversations.
+    
+    **Base URLs:**
+    - Development: `http://localhost:8000/api/v1`
+    - Staging: `https://staging.ps26088.gov.in/api/v1`
+    - Production: `https://api.ps26088.gov.in/api/v1`
+    
+    **Authentication:**
+    - Frontend: `X-Session-ID` header (citizen session)
+    - Internal: `X-API-Key` header (service-to-service)
+    - Extension: `X-Session-ID` + `Origin` header
+    
+    **Languages:** Marathi (mr), English (en), Hindi (hi)
+  contact:
+    name: PS26088 Development Team
+    email: dev@ps26088.gov.in
+  license:
+    name: Government Use Only
+    url: https://ps26088.gov.in/license
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Development server
+  - url: https://staging.ps26088.gov.in/api/v1
+    description: Staging server
+  - url: https://api.ps26088.gov.in/api/v1
+    description: Production server
+
+security:
+  - SessionAuth: []
+  - APIKeyAuth: []
+
+tags:
+  - name: Chat & Conversation
+    description: Session management and conversational intelligence (Module 1)
+  - name: Schemes & Eligibility
+    description: Scheme discovery, eligibility evaluation, documents (Module 2)
+  - name: Applications & Tracking
+    description: Application assistance, status tracking, grievances (Module 3)
+
+components:
+  securitySchemes:
+    SessionAuth:
+      type: apiKey
+      in: header
+      name: X-Session-ID
+      description: Citizen session UUID (required for all endpoints except session creation)
+    APIKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Internal API key for service-to-service communication
+
+  parameters:
+    SessionIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Session UUID
+      example: "550e8400-e29b-41d4-a716-446655440000"
+    
+    SchemeIdParam:
+      name: scheme_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Scheme UUID
+      example: "550e8400-e29b-41d4-a716-446655440001"
+    
+    ApplicationIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Application UUID
+      example: "550e8400-e29b-41d4-a716-446655440002"
+    
+    PageParam:
+      name: page
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+      description: Page number (1-based)
+    
+    PageSizeParam:
+      name: page_size
+      in: query
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+      description: Items per page
+    
+    LanguageQueryParam:
+      name: language
+      in: query
+      schema:
+        type: string
+        enum: [mr, en, hi]
+      description: Override session language for response
+    
+    JurisdictionParam:
+      name: jurisdiction
+      in: query
+      schema:
+        type: string
+        default: Maharashtra
+      description: Filter schemes by jurisdiction
+    
+    CategoryParam:
+      name: category
+      in: query
+      schema:
+        type: string
+        enum: [agriculture, insurance, cooperative, financial_literacy, government_service, grievance, other]
+      description: Filter schemes by category
+    
+    IsActiveParam:
+      name: is_active
+      in: query
+      schema:
+        type: boolean
+        default: true
+      description: Filter active schemes only
+    
+    StatusFilterParam:
+      name: status
+      in: query
+      schema:
+        type: array
+        items:
+          type: string
+          enum: [submitted, under_verification, approved, rejected, action_required, completed]
+      description: Filter applications by status (repeatable)
+    
+    IssueTypeParam:
+      name: issue_type
+      in: query
+      required: true
+      schema:
+        type: string
+        enum: [rejected, delayed, document_issue, eligibility_dispute]
+      description: Type of grievance issue
+    
+    SchemeIdQueryParam:
+      name: scheme_id
+      in: query
+      schema:
+        type: string
+        format: uuid
+      description: Scheme context for grievance guidance
+    
+    ApplicationIdQueryParam:
+      name: application_id
+      in: query
+      schema:
+        type: string
+        format: uuid
+      description: Application context for grievance guidance
+
+  schemas:
+    # ==========================================
+    # Common Response Envelopes
+    # ==========================================
+    Meta:
+      type: object
+      required: [request_id, timestamp, version]
+      properties:
+        request_id:
+          type: string
+          format: uuid
+          description: Unique request identifier for tracing
+        timestamp:
+          type: string
+          format: date-time
+          description: Response timestamp in ISO 8601
+        version:
+          type: string
+          default: "v1"
+          description: API version
+
+    ErrorDetail:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: Machine-readable error code
+          enum: [VALIDATION_ERROR, UNAUTHORIZED, SESSION_EXPIRED, SESSION_MISMATCH, NOT_FOUND, CONFLICT, UNPROCESSABLE_ENTITY, RATE_LIMITED, INTERNAL_ERROR, SERVICE_UNAVAILABLE, EXTERNAL_API_ERROR]
+        message:
+          type: string
+          description: Human-readable error message in session language
+        details:
+          type: object
+          description: Field-specific error details
+          additionalProperties:
+            type: string
+
+    SuccessResponse:
+      type: object
+      required: [success, data, error, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+        error:
+          type: null
+        meta:
+          $ref: '#/components/schemas/Meta'
+
+    ErrorResponse:
+      type: object
+      required: [success, data, error, meta]
+      properties:
+        success:
+          type: boolean
+          const: false
+        data:
+          type: null
+        error:
+          $ref: '#/components/schemas/ErrorDetail'
+        meta:
+          $ref: '#/components/schemas/Meta'
+
+    Pagination:
+      type: object
+      required: [page, page_size, total_items, total_pages, has_next, has_prev]
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        page_size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total_items:
+          type: integer
+          minimum: 0
+        total_pages:
+          type: integer
+          minimum: 0
+        has_next:
+          type: boolean
+        has_prev:
+          type: boolean
+
+    PaginatedResponse:
+      type: object
+      required: [success, data, error, meta]
+      properties:
+        success:
+          type: boolean
+          const: true
+        data:
+          type: object
+          required: [items, pagination]
+          properties:
+            items:
+              type: array
+              items:
+                type: object
+            pagination:
+              $ref: '#/components/schemas/Pagination'
+        error:
+          type: null
+        meta:
+          $ref: '#/components/schemas/Meta'
+
+    # ==========================================
+    # Request Bodies
+    # ==========================================
+    SessionCreateRequest:
+      type: object
+      properties:
+        kiosk_mode:
+          type: boolean
+          default: false
+          description: Whether session is for kiosk deployment
+      additionalProperties: false
+
+    LanguageRequest:
+      type: object
+      required: [language]
+      properties:
+        language:
+          type: string
+          enum: [mr, en, hi]
+          description: Language code for the session
+      additionalProperties: false
+
+    ChatMessageRequest:
+      type: object
+      required: [session_id, message, input_mode]
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          description: Session UUID
+        message:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Citizen's message text
+        input_mode:
+          type: string
+          enum: [text, voice]
+          description: Input mode
+      additionalProperties: false
+
+    CorrectionRequest:
+      type: object
+      required: [question_index, new_answer, input_mode]
+      properties:
+        question_index:
+          type: integer
+          minimum: 0
+          description: Index of question to correct (0-based)
+        new_answer:
+          type: string
+          minLength: 1
+          maxLength: 5000
+          description: Corrected answer text
+        input_mode:
+          type: string
+          enum: [text, voice]
+          description: Input mode for correction
+      additionalProperties: false
+
+    CitizenProfile:
+      type: object
+      properties:
+        land_area:
+          type: number
+          minimum: 0
+          exclusiveMinimum: true
+          multipleOf: 0.01
+          description: Land area value
+        land_unit:
+          type: string
+          enum: [acres, hectares, guntha]
+          description: Land unit
+        crop:
+          type: string
+          maxLength: 50
+          description: Crop name
+        district:
+          type: string
+          maxLength: 50
+          description: District name
+        village:
+          type: string
+          maxLength: 100
+          description: Village name
+        annual_income:
+          type: integer
+          minimum: 1
+          maximum: 999999999
+          description: Annual income in rupees
+        crop_damage:
+          type: boolean
+          description: Whether crop damage occurred
+        existing_insurance:
+          type: boolean
+          description: Whether citizen already has crop insurance
+      additionalProperties: false
+
+    EligibilityEvaluateRequest:
+      type: object
+      required: [citizen_profile, scheme_id]
+      properties:
+        citizen_profile:
+          $ref: '#/components/schemas/CitizenProfile'
+        scheme_id:
+          type: string
+          format: uuid
+          description: Scheme UUID to evaluate against
+      additionalProperties: false
+
+    ApplicationCreateRequest:
+      type: object
+      required: [session_id, scheme_id, confirmation]
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        scheme_id:
+          type: string
+          format: uuid
+        confirmation:
+          type: boolean
+          const: true
+          description: Must be true - explicit citizen confirmation
+        portal_reference_number:
+          type: string
+          maxLength: 100
+          description: Reference number from official portal (if available)
+      additionalProperties: false
+
+    ApplicationEventRequest:
+      type: object
+      required: [status, source]
+      properties:
+        status:
+          type: string
+          enum: [submitted, under_verification, approved, rejected, action_required, completed]
+        description:
+          type: string
+          maxLength: 2000
+          description: Event description
+        source:
+          type: string
+          enum: [citizen_reported, manual_update, official_portal]
+        metadata:
+          type: object
+          description: Additional context
+          additionalProperties: true
+      additionalProperties: false
+
+    # ==========================================
+    # Response Data Objects
+    # ==========================================
+    SessionData:
+      type: object
+      required: [session_id, conversation_status, language, expires_at]
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        conversation_status:
+          type: string
+          enum: [welcome, conversation, information_review, service_recommendation, document_preparation, application_assistance, final_review, application_submitted, status_tracking, completed, expired, abandoned]
+        language:
+          type: string
+          enum: [mr, en, hi]
+          nullable: true
+        extracted_information:
+          $ref: '#/components/schemas/CitizenProfile'
+        message_history:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageHistoryItem'
+        recommended_scheme_id:
+          type: string
+          format: uuid
+          nullable: true
+        eligibility_result:
+          $ref: '#/components/schemas/EligibilityResult'
+          nullable: true
+        documents_prepared:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentStatus'
+        application_id:
+          type: string
+          format: uuid
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+
+    MessageHistoryItem:
+      type: object
+      required: [role, content, timestamp]
+      properties:
+        role:
+          type: string
+          enum: [user, assistant, system]
+        content:
+          type: string
+        input_mode:
+          type: string
+          enum: [text, voice]
+          default: text
+        extracted_data:
+          type: object
+          nullable: true
+        timestamp:
+          type: string
+          format: date-time
+
+    ChatResponseData:
+      type: object
+      required: [session_id, message, language, intent, conversation_status, extracted_information, missing_information, next_action]
+      properties:
+        session_id:
+          type: string
+          format: uuid
+        message:
+          type: string
+          description: Assistant's response message
+        language:
+          type: string
+          enum: [mr, en, hi]
+        intent:
+          type: string
+          description: Identified intent (e.g., crop_insurance)
+        conversation_status:
+          type: string
+          enum: [conversation, information_review, service_recommendation]
+        extracted_information:
+          $ref: '#/components/schemas/CitizenProfile'
+        missing_information:
+          type: array
+          items:
+            type: string
+          description: Fields still needed
+        next_action:
+          type: string
+          enum: [ask_question, review_information, evaluate_eligibility]
+
+    EligibilityResult:
+      type: object
+      required: [scheme_id, overall_status, criteria_results, missing_criteria, explanation, evaluated_at]
+      properties:
+        scheme_id:
+          type: string
+          format: uuid
+        overall_status:
+          type: string
+          enum: [potentially_eligible, not_meeting_criterion, insufficient_information]
+        criteria_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/CriterionResult'
+        missing_criteria:
+          type: array
+          items:
+            type: string
+        explanation:
+          type: string
+          description: Human-readable explanation in citizen's language
+        evaluated_at:
+          type: string
+          format: date-time
+
+    CriterionResult:
+      type: object
+      required: [criterion_id, field, operator, expected, actual, result, mandatory]
+      properties:
+        criterion_id:
+          type: string
+        field:
+          type: string
+        operator:
+          type: string
+          enum: [>=, <=, >, <, ==, !=, in_list, not_in_list, date_range]
+        expected:
+          type: [number, string, array, null]
+        actual:
+          type: [number, string, null]
+        result:
+          type: string
+          enum: [PASS, FAIL, UNKNOWN]
+        mandatory:
+          type: boolean
+
+    DocumentStatus:
+      type: object
+      required: [document_id, name, status, mandatory]
+      properties:
+        document_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        mandatory:
+          type: boolean
+        obtaining_guidance:
+          type: string
+        source_reference:
+          type: string
+        citizen_status:
+          type: string
+          enum: [have, missing, needs_verification]
+        citizen_confirmed:
+          type: boolean
+
+    SchemeSummary:
+      type: object
+      required: [id, scheme_id, scheme_name, category, description, jurisdiction, is_active, effective_from, effective_until, last_verified_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        scheme_id:
+          type: string
+          pattern: '^[A-Z0-9_-]+$'
+        scheme_name:
+          type: string
+        category:
+          type: string
+          enum: [agriculture, insurance, cooperative, financial_literacy, government_service, grievance, other]
+        description:
+          type: string
+        jurisdiction:
+          type: string
+        is_active:
+          type: boolean
+        effective_from:
+          type: string
+          format: date
+        effective_until:
+          type: string
+          format: date
+          nullable: true
+        last_verified_at:
+          type: string
+          format: date-time
+
+    SchemeDetail:
+      allOf:
+        - $ref: '#/components/schemas/SchemeSummary'
+        - type: object
+          required: [eligibility_rules, required_documents, application_url, source_url]
+          properties:
+            eligibility_rules:
+              type: object
+              required: [rules]
+              properties:
+                rules:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/EligibilityRule'
+            required_documents:
+              type: object
+              required: [documents]
+              properties:
+                documents:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/DocumentRequirement'
+            application_url:
+              type: string
+              format: uri
+            source_url:
+              type: string
+              format: uri
+
+    EligibilityRule:
+      type: object
+      required: [criterion_id, field, operator, value, mandatory, description]
+      properties:
+        criterion_id:
+          type: string
+        field:
+          type: string
+        operator:
+          type: string
+          enum: [>=, <=, >, <, ==, !=, in_list, not_in_list, date_range]
+        value:
+          type: [number, string, array]
+        unit:
+          type: string
+        mandatory:
+          type: boolean
+        description:
+          type: string
+
+    DocumentRequirement:
+      type: object
+      required: [document_id, name, description, mandatory, obtaining_guidance, source_reference]
+      properties:
+        document_id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        mandatory:
+          type: boolean
+        obtaining_guidance:
+          type: string
+        source_reference:
+          type: string
+
+    DocumentResponseData:
+      type: object
+      required: [scheme_id, documents, preparation_guidance]
+      properties:
+        scheme_id:
+          type: string
+          format: uuid
+        documents:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/DocumentRequirement'
+              - type: object
+                required: [citizen_status]
+                properties:
+                  citizen_status:
+                    type: string
+                    enum: [have, missing, needs_verification]
+        preparation_guidance:
+          type: string
+
+    ApplicationData:
+      type: object
+      required: [application_id, id, session_id, scheme_id, status, next_action, status_source, created_at]
+      properties:
+        application_id:
+          type: string
+          pattern: '^APP-\d{8}-\w{4}$'
+        id:
+          type: string
+          format: uuid
+        session_id:
+          type: string
+          format: uuid
+        scheme_id:
+          type: string
+          format: uuid
+        citizen_profile_snapshot:
+          $ref: '#/components/schemas/CitizenProfile'
+        documents_prepared:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentStatus'
+        portal_url:
+          type: string
+          format: uri
+        portal_reference_number:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [submitted, under_verification, approved, rejected, action_required, completed]
+        next_action:
+          type: string
+          nullable: true
+        status_source:
+          type: string
+          enum: [citizen_reported, manual_update, official_portal]
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    ApplicationDetailData:
+      allOf:
+        - $ref: '#/components/schemas/ApplicationData'
+        - type: object
+          required: [status_history, reminders]
+          properties:
+            status_history:
+              type: array
+              items:
+                $ref: '#/components/schemas/ApplicationEvent'
+            reminders:
+              type: array
+              items:
+                $ref: '#/components/schemas/Reminder'
+
+    ApplicationEvent:
+      type: object
+      required: [id, application_id, status, source, created_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        application_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [submitted, under_verification, approved, rejected, action_required, completed]
+        description:
+          type: string
+          nullable: true
+        source:
+          type: string
+          enum: [citizen_reported, manual_update, official_portal]
+        metadata:
+          type: object
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+
+    Reminder:
+      type: object
+      required: [type, message, due_date]
+      properties:
+        type:
+          type: string
+          enum: [deadline, document_expiry, follow_up]
+        message:
+          type: string
+        due_date:
+          type: string
+          format: date
+
+    ApplicationListItem:
+      type: object
+      required: [id, application_id, scheme_id, scheme_name, status, status_source, submitted_at, next_action]
+      properties:
+        id:
+          type: string
+          format: uuid
+        application_id:
+          type: string
+          pattern: '^APP-\d{8}-\w{4}$'
+        scheme_id:
+          type: string
+          format: uuid
+        scheme_name:
+          type: string
+        status:
+          type: string
+          enum: [submitted, under_verification, approved, rejected, action_required, completed]
+        status_source:
+          type: string
+          enum: [citizen_reported, manual_update, official_portal]
+        submitted_at:
+          type: string
+          format: date-time
+        next_action:
+          type: string
+          nullable: true
+        portal_reference_number:
+          type: string
+          nullable: true
+
+    GrievanceGuidanceData:
+      type: object
+      required: [issue_type, guidance, steps, contacts, escalation_path, official_portal_url]
+      properties:
+        issue_type:
+          type: string
+          enum: [rejected, delayed, document_issue, eligibility_dispute]
+        guidance:
+          type: string
+        steps:
+          type: array
+          items:
+            type: string
+        contacts:
+          type: array
+          items:
+            $ref: '#/components/schemas/GrievanceContact'
+        escalation_path:
+          type: string
+        official_portal_url:
+          type: string
+          format: uri
+
+    GrievanceContact:
+      type: object
+      required: [name, office, phone, email]
+      properties:
+        name:
+          type: string
+        office:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+          format: email
+
+paths:
+  # ==========================================
+  # Chat & Conversation (Module 1)
+  # ==========================================
+  /chat/session:
+    post:
+      tags: [Chat & Conversation]
+      summary: Create new conversation session
+      operationId: createSession
+      description: Creates a new anonymous conversation session for a citizen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionCreateRequest'
+      responses:
+        '201':
+          description: Session created successfully
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SessionData'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /chat/session/{id}:
+    get:
+      tags: [Chat & Conversation]
+      summary: Get session state
+      operationId: getSession
+      description: Retrieves full session state for resumption or inspection
+      parameters:
+        - $ref: '#/components/parameters/SessionIdParam'
+      responses:
+        '200':
+          description: Session state retrieved
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SessionData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  /chat/session/{id}/language:
+    post:
+      tags: [Chat & Conversation]
+      summary: Set session language
+      operationId: setSessionLanguage
+      description: Sets the citizen's preferred language and returns the first question
+      parameters:
+        - $ref: '#/components/parameters/SessionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LanguageRequest'
+      responses:
+        '200':
+          description: Language set, first question returned
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ChatResponseData'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  /chat/message:
+    post:
+      tags: [Chat & Conversation]
+      summary: Send citizen message
+      operationId: sendMessage
+      description: Processes citizen message and returns next question or review summary
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatMessageRequest'
+      responses:
+        '200':
+          description: Next question or review ready
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ChatResponseData'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /chat/session/{id}/correct:
+    post:
+      tags: [Chat & Conversation]
+      summary: Correct previous answer
+      operationId: correctAnswer
+      description: Corrects a previous answer and cascades updates through the conversation
+      parameters:
+        - $ref: '#/components/parameters/SessionIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionRequest'
+      responses:
+        '200':
+          description: Correction applied, updated conversation state returned
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ChatResponseData'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  # ==========================================
+  # Schemes & Eligibility (Module 2)
+  # ==========================================
+  /schemes:
+    get:
+      tags: [Schemes & Eligibility]
+      summary: List schemes
+      operationId: listSchemes
+      description: Lists available schemes with optional filtering
+      parameters:
+        - $ref: '#/components/parameters/JurisdictionParam'
+        - $ref: '#/components/parameters/CategoryParam'
+        - $ref: '#/components/parameters/IsActiveParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: Paginated list of schemes
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [items, pagination]
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/SchemeSummary'
+                          pagination:
+                            $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  /schemes/{scheme_id}:
+    get:
+      tags: [Schemes & Eligibility]
+      summary: Get scheme details
+      operationId: getScheme
+      description: Returns full scheme details including eligibility rules and document requirements
+      parameters:
+        - $ref: '#/components/parameters/SchemeIdParam'
+      responses:
+        '200':
+          description: Scheme details
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/SchemeDetail'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  /eligibility/evaluate:
+    post:
+      tags: [Schemes & Eligibility]
+      summary: Evaluate eligibility
+      operationId: evaluateEligibility
+      description: Evaluates citizen profile against scheme eligibility rules
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EligibilityEvaluateRequest'
+      responses:
+        '200':
+          description: Eligibility evaluation result
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/EligibilityResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /documents/{scheme_id}:
+    get:
+      tags: [Schemes & Eligibility]
+      summary: Get document requirements
+      operationId: getDocuments
+      description: Returns document checklist for a scheme with citizen status
+      parameters:
+        - $ref: '#/components/parameters/SchemeIdParam'
+      responses:
+        '200':
+          description: Document requirements with citizen status
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/DocumentResponseData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  # ==========================================
+  # Applications & Tracking (Module 3)
+  # ==========================================
+  /applications:
+    post:
+      tags: [Applications & Tracking]
+      summary: Create application record
+      operationId: createApplication
+      description: Creates application record after citizen's explicit confirmation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreateRequest'
+      responses:
+        '201':
+          description: Application record created
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ApplicationData'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    get:
+      tags: [Applications & Tracking]
+      summary: List citizen applications
+      operationId: listApplications
+      description: Returns all applications for the citizen's session
+      parameters:
+        - $ref: '#/components/parameters/StatusFilterParam'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/PageSizeParam'
+      responses:
+        '200':
+          description: Paginated list of applications
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PaginatedResponse'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        required: [items, pagination]
+                        properties:
+                          items:
+                            type: array
+                            items:
+                              $ref: '#/components/schemas/ApplicationListItem'
+                          pagination:
+                            $ref: '#/components/schemas/Pagination'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  /applications/{id}:
+    get:
+      tags: [Applications & Tracking]
+      summary: Get application details
+      operationId: getApplication
+      description: Returns full application details with status timeline
+      parameters:
+        - $ref: '#/components/parameters/ApplicationIdParam'
+      responses:
+        '200':
+          description: Application details with timeline
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ApplicationDetailData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  /applications/{id}/events:
+    post:
+      tags: [Applications & Tracking]
+      summary: Add application event
+      operationId: addApplicationEvent
+      description: Records a status update or event for an application
+      parameters:
+        - $ref: '#/components/parameters/ApplicationIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationEventRequest'
+      responses:
+        '201':
+          description: Event recorded
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/ApplicationEvent'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+  /grievances/guidance:
+    get:
+      tags: [Applications & Tracking]
+      summary: Get grievance guidance
+      operationId: getGrievanceGuidance
+      description: Returns grievance guidance for application issues
+      parameters:
+        - $ref: '#/components/parameters/IssueTypeParam'
+        - $ref: '#/components/parameters/SchemeIdQueryParam'
+        - $ref: '#/components/parameters/ApplicationIdQueryParam'
+      responses:
+        '200':
+          description: Grievance guidance
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/SuccessResponse'
+                  - type: object
+                    properties:
+                      data:
+                        $ref: '#/components/schemas/GrievanceGuidanceData'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/SessionMismatch'
+        '410':
+          $ref: '#/components/responses/SessionExpired'
+
+responses:
+  ValidationError:
+    description: Validation error
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          data: null
+          error:
+            code: VALIDATION_ERROR
+            message: "अवैध विनंती / Invalid request"
+            details:
+              language: "भाषा आवश्यक आहे / Language is required"
+          meta:
+            request_id: "550e8400-e29b-41d4-a716-446655440000"
+            timestamp: "2026-12-04T14:00:00Z"
+            version: "v1"
+
+  Unauthorized:
+    description: Unauthorized - missing or invalid authentication
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          data: null
+          error:
+            code: UNAUTHORIZED
+            message: "प्रमाणीकरण आवश्यक आहे / Authentication required"
+          meta:
+            request_id: "550e8400-e29b-41d4-a716-446655440000"
+            timestamp: "2026-12-04T14:00:00Z"
+            version: "v1"
+
+  SessionMismatch:
+    description: Session ID mismatch - session doesn't own resource
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          data: null
+          error:
+            code: SESSION_MISMATCH
+            message: "सत्र मेल खात नाही / Session mismatch"
+          meta:
+            request_id: "550e8400-e29b-41d4-a716-446655440000"
+            timestamp: "2026-12-04T14:00:00Z"
+            version: "v1"
+
+  NotFound:
+    description: Resource not found
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          data: null
+          error:
+            code: NOT_FOUND
+            message: "संसाधन सापडले नाही / Resource not found"
+          meta:
+            request_id: "550e8400-e29b-41d4-a716-446655440000"
+            timestamp: "2026-12-04T14:00:00Z"
+            version: "v1"
+
+  SessionExpired:
+    description: Session expired
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          data: null
+          error:
+            code: SESSION_EXPIRED
+            message: "सत्र संपले / Session expired"
+            details:
+              expired_at: "2026-12-04T13:30:00Z"
+              action: "create_new_session"
+          meta:
+            request_id: "550e8400-e29b-41d4-a716-446655440000"
+            timestamp: "2026-12-04T14:00:00Z"
+            version: "v1"
+
+  Conflict:
+    description: Conflict - duplicate resource
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          data: null
+          error:
+            code: CONFLICT
+            message: "अर्ज आधीच सादर केलेले आहे / Application already submitted"
+            details:
+              existing_application_id: "APP-20261204-A1B2"
+          meta:
+            request_id: "550e8400-e29b-41d4-a716-446655440000"
+            timestamp: "2026-12-04T14:00:00Z"
+            version: "v1"
+
+  InternalError:
+    description: Internal server error
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          data: null
+          error:
+            code: INTERNAL_ERROR
+            message: "आतंरिक सर्व्हर त्रुटी / Internal server error"
+          meta:
+            request_id: "550e8400-e29b-41d4-a716-446655440000"
+            timestamp: "2026-12-04T14:00:00Z"
+            version: "v1"
+
+  ServiceUnavailable:
+    description: External service unavailable
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          data: null
+          error:
+            code: SERVICE_UNAVAILABLE
+            message: "सेवा फिलहाल उपलब्ध नाही / Service temporarily unavailable"
+            details:
+              service: "bhashini"
+              retry_after_seconds: 60
+          meta:
+            request_id: "550e8400-e29b-41d4-a716-446655440000"
+            timestamp: "2026-12-04T14:00:00Z"
+            version: "v1"
+
+x-rate-limits:
+  anonymous:
+    limit: 30
+    window: "1 minute"
+    scope: "per IP"
+  session:
+    limit: 60
+    window: "1 minute"
+    scope: "per session_id"
+  api_key:
+    limit: 1000
+    window: "1 minute"
+    scope: "per api_key"
+  bhashini:
+    limit: 10
+    window: "1 minute"
+    scope: "per session_id"
+  llm:
+    limit: 20
+    window: "1 minute"
+    scope: "per session_id"
+
+x-idempotency:
+  - endpoint: POST /applications
+    header: X-Idempotency-Key
+    ttl: "24 hours"
+  - endpoint: POST /applications/{id}/events
+    header: X-Idempotency-Key
+    ttl: "24 hours"
