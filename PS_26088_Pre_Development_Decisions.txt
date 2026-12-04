@@ -1,0 +1,933 @@
+PS 26088 — PRE-DEVELOPMENT DECISIONS & TEAM SETUP
+
+Before allowing the four developers to generate code using AI, I would
+establish a common technical and design foundation.
+
+My objective would be to make sure that: 1. All four developers build
+compatible components. 2. Every developer knows exactly what they are
+responsible for. 3. AI-generated code follows one architecture, rather
+than four different architectures. 4. The technology is manageable for
+beginners. 5. The project can grow beyond the initial demonstration
+without requiring a complete rewrite.
+
+I would freeze the following decisions before development starts.
+
+1.  OVERALL DEVELOPMENT PHILOSOPHY
+
+Decision: Modular monolith
+
+We will develop one integrated application with clearly separated
+modules.
+
+We will NOT develop four independent applications and try to connect
+them at the end.
+
+The basic architecture will be:
+
+CITIZEN ACCESS LAYER Web · Mobile-responsive interface · PACS kiosk | v
+CONVERSATIONAL INTELLIGENCE Intent understanding · Questions ·
+Information extraction | v +———————–+ | | v v SCHEME INTELLIGENCE
+APPLICATION MANAGEMENT Rules · Eligibility Portal · Forms · Tracking
+Documents · Grievances | | +———–+———–+ | v SHARED BACKEND & DATABASE
+Common APIs · Sessions · Records · Verified knowledge
+
+Voice and multilingual capabilities will work across the architecture
+rather than becoming an isolated chatbot.
+
+The browser extension will be a separate supporting application that
+communicates with our backend.
+
+Why this approach? Beginners will have enough complexity handling the
+actual features. Microservices, Kubernetes, distributed databases and
+complicated deployment infrastructure would add unnecessary development
+problems.
+
+2.  VISUAL IDENTITY AND COLOUR THEME
+
+Decision: Government-service inspired, accessible design
+
+The interface must communicate trust, simplicity, reliability and
+accessibility.
+
+I would not use a flashy AI-dashboard appearance, excessive gradients,
+glassmorphism, or futuristic animations.
+
+The target users include rural citizens and people who might be using a
+digital service for the first time.
+
+SELECTED COLOUR PALETTE
+
+Primary — Deep Navy HEX: #17324B Use: Navigation, headers, primary
+interface identity.
+
+Secondary — Government Teal HEX: #0F766E Use: Main actions, selected
+states, interactive elements.
+
+Accent — Warm Amber HEX: #E7A23B Use: Important notices, highlights,
+attention indicators.
+
+Background — Soft Grey HEX: #F6F8FA Use: Main application background.
+
+Surface — White HEX: #FFFFFF Use: Cards, forms, content panels.
+
+Text — Charcoal HEX: #18212B Use: Headings, paragraphs and labels.
+
+Additional semantic colours:
+
+Success / Completed: #15803D Warning / Pending: #B45309 Error /
+Rejected: #B42318 Secondary text: #5B6773 Borders: #D9E1E7
+
+TYPOGRAPHY
+
+-   Noto Sans for English and general interface text.
+-   Noto Sans Devanagari for Marathi and Hindi.
+-   Appropriate local font fallbacks for offline kiosk operation.
+
+UI RULES
+
+Normal text: 16–18 px Main question: 22–26 px Buttons: At least 48 px
+high Cards: Rounded corners, 10–14 px Main layout: Clean, consistent
+spacing Animations: Minimal Icons: Lucide icons Mobile design:
+Responsive Kiosk design: Large touch-friendly controls
+
+Never communicate a status using colour alone. Include text or an icon
+as well.
+
+Important: The colour palette, typography, spacing and component styles
+must be defined once and reused everywhere. Developers should not
+independently invent CSS styles for their modules.
+
+3.  TECHNOLOGY STACK — FINAL RECOMMENDATION
+
+Decision: Beginner-friendly stack
+
+I would choose technologies that balance ease of learning, AI
+integration and maintainability.
+
+The key decision is to avoid unnecessary frameworks.
+
+SELECTED STACK
+
+Frontend: HTML, CSS, JavaScript Frontend framework: React Build tool:
+Vite Backend: Python + FastAPI Database: SQLite initially Database
+integration: SQLAlchemy AI integration: Python LLM adapter Knowledge
+storage: JSON + SQLite Speech services: BHASHINI API Browser extension:
+JavaScript, Chrome Manifest V3 Version control: Git + GitHub API
+testing: Postman UI icons: Lucide
+
+WHY THESE TECHNOLOGIES?
+
+Frontend — React + Vite
+
+React provides a component-based interface. This makes it easier to
+divide the website into independent sections such as chat, scheme cards,
+document checklists and application timelines.
+
+Vite provides a straightforward development environment. Use a Node.js
+version meeting its documented minimum requirements.
+
+Why not Next.js? We do not need server-side rendering, complex routing
+infrastructure or another backend layer for this initial application.
+
+Backend — Python + FastAPI
+
+Python is a practical choice because our project involves AI, language
+processing, scheme evaluation and information extraction.
+
+FastAPI has a beginner-accessible step-by-step tutorial and
+automatically provides interactive API documentation.
+
+Database — SQLite initially
+
+For the first demonstration, SQLite keeps setup straightforward and does
+not require maintaining a separate database server.
+
+However, it only allows one writer at a time per database file. For a
+larger multi-user, multi-kiosk deployment, I would move to PostgreSQL.
+
+We will use SQLAlchemy so that database operations remain separated from
+the application logic, making that transition easier.
+
+AI — Python-based integration
+
+The AI should be used for: - Understanding citizen intent. - Extracting
+information from natural language. - Understanding informal
+regional-language descriptions. - Generating understandable questions. -
+Explaining verified information in simple language.
+
+It should NOT independently invent eligibility rules or make official
+decisions.
+
+We will keep the LLM behind a provider interface. This means we can
+change models without rewriting the entire backend.
+
+Knowledge base — JSON and SQLite
+
+For the initial version, curated and verified scheme records are
+sufficient.
+
+Every record should contain the official source, applicable
+jurisdiction, validity information and verification date.
+
+No vector database is necessary at the beginning.
+
+4.  MULTILINGUAL AND VOICE TECHNOLOGY
+
+I would choose BHASHINI as the preferred speech and language
+integration, subject to API access and testing.
+
+The platform provides capabilities including: - Speech-to-Text (ASR). -
+Text-to-Speech (TTS). - Translation. - Transliteration. - Language
+detection. - Combined speech-processing pipelines.
+
+PROPOSED VOICE ARCHITECTURE
+
+Citizen speaks in Marathi / Hindi | v Speech-to-Text — BHASHINI ASR | v
+Conversational AI Intent and information extraction | v Guided response
+Translated or generated in the citizen’s language | v Text-to-Speech
+Spoken response to citizen
+
+Important implementation decision: BHASHINI access requires registration
+and API credential approval, and its documentation does not promise a
+fixed approval time. Therefore, voice integration must not block the
+development of the text-based application.
+
+I would not make the browser’s built-in SpeechRecognition the mandatory
+voice solution because browser support is limited and recognition may
+rely on a remote service.
+
+For the first milestone, text conversation must work completely. Voice
+becomes the next integration milestone.
+
+5.  APPLICATION STRUCTURE — WHAT THE CITIZEN WILL ACTUALLY SEE
+
+I would divide the citizen-facing website into the following screens.
+
+1.  WELCOME SCREEN
+
+-   Choose language.
+-   Explain what help is needed.
+-   Start a conversation.
+
+2.  GUIDED CONVERSATION
+
+-   One question at a time.
+-   Natural-language responses.
+-   Voice and text interaction.
+-   Allow correction of earlier answers.
+
+3.  INFORMATION REVIEW
+
+-   Show what the assistant understood.
+-   Display collected information.
+-   Allow the citizen to correct it.
+
+4.  RELEVANT SERVICES
+
+-   Scheme recommendations.
+-   Explanation of relevance.
+-   Eligibility status and source references.
+
+5.  DOCUMENT PREPARATION
+
+-   Required documents.
+-   Documents already available.
+-   Missing documents.
+-   Instructions for obtaining missing documents.
+
+6.  APPLICATION ASSISTANCE
+
+-   Official portal link.
+-   Application instructions.
+-   Compatible browser-extension assistance.
+
+7.  FINAL REVIEW & CONFIRMATION
+
+-   Review all entered information.
+-   Correct inaccurate information.
+-   Explicitly confirm important actions.
+
+8.  MY APPLICATIONS
+
+-   Application records.
+-   Available status updates.
+-   Pending actions.
+-   Reminders.
+-   Grievance guidance.
+
+There should also be a separate, restricted administrative interface for
+maintaining scheme records, documents, official URLs and verification
+dates. It must not be mixed into the citizen interface.
+
+6.  FOUR DEVELOPMENT MODULES AND OWNERSHIP
+
+Your initial description names three major functional modules. I would
+formalize the fourth as the access and delivery layer because the
+project also requires kiosks, multilingual interfaces and voice
+capabilities.
+
+This gives us four workstreams.
+
+M1 — AI Chatbot & Conversational Intelligence Main responsibility:
+Understand, question and structure citizen information.
+
+M2 — Scheme Intelligence & Preparation Main responsibility: Scheme
+knowledge, eligibility, documents and requirements.
+
+M3 — Application & Citizen Journey Management Main responsibility:
+Portal assistance, tracking and grievance guidance.
+
+M4 — Citizen Access & Integration Main responsibility: Web/kiosk
+interface, language interaction and browser extension.
+
+SUGGESTED DEVELOPER ALLOCATION
+
+Developer 1 — Frontend
+
+Technologies: HTML, CSS, JavaScript, React, Vite
+
+Owns: - Welcome and language selection. - Chat interface. - Scheme and
+document screens. - Citizen dashboard. - Responsive kiosk interface.
+
+Developer 2 — Backend
+
+Technologies: Python, FastAPI, SQLAlchemy, SQLite
+
+Owns: - Backend project structure. - API endpoints. - Database models. -
+Citizen session management. - Application records and tracking. -
+Integration between frontend and backend.
+
+Developer 3 — Conversational AI
+
+Technologies: Python, LLM integration, Pydantic, BHASHINI integration
+
+Owns: - Intent identification. - Information extraction. - Conversation
+state. - Next-question logic. - Regional-language processing. - Response
+generation.
+
+Developer 4 — Scheme & Process Intelligence
+
+Technologies: JSON, Python, SQL, official source research
+
+Owns: - Scheme information collection. - Eligibility rules. - Document
+requirements. - Service and portal directory. - Grievance guidance. -
+Test scenarios and verified reference material.
+
+Shared responsibility: Developer 1 and Developer 2 will jointly
+integrate the browser extension in a later milestone. Developer 3 will
+help Developer 1 with multilingual UI integration. Developer 4 will
+provide the actual field definitions and scheme-specific application
+requirements.
+
+The browser extension is not a fifth independent project.
+
+7.  STANDARD PROJECT FOLDER STRUCTURE
+
+I would enforce a single GitHub repository for all four developers.
+
+Proposed structure:
+
+ps26088/ | |– frontend/ | |– public/ | |– src/ | |– assets/ | |–
+components/ | | |– common/ | | |– chat/ | | |– scheme/ | | |– documents/
+| | |– application/ | |– pages/ | |– services/ | | |– api.js | |– hooks/
+| |– styles/ | | |– tokens.css | |– App.jsx | |– main.jsx | |– backend/
+| |– app/ | | |– api/ | | | |– routes/ | | |– core/ | | |– models/ | |
+|– schemas/ | | |– services/ | | | |– conversation/ | | | |–
+eligibility/ | | | |– documents/ | | | |– applications/ | | |–
+integrations/ | | | |– llm/ | | | |– speech/ | | |– data/ | | |– main.py
+| |– tests/ | |– requirements.txt | |– extension/ | |– manifest.json |
+|– content.js | |– background.js | |– popup/ | |– docs/ | |–
+architecture/ | |– api-contracts/ | |– database/ | |– ui-guidelines/ |
+|– verified-sources/ | |– .env.example |– .gitignore |– README.md
+
+This is the target structure, not a requirement to create every file
+immediately.
+
+Developers must not invent alternative folder structures for their
+individual modules. They should create only the folders and files
+required for the approved milestone.
+
+8.  API COMMUNICATION RULES BETWEEN DEVELOPERS
+
+Critical prerequisite
+
+This is probably the most important technical decision.
+
+Suppose Developer 1 builds the frontend and Developer 2 builds the
+backend independently.
+
+Developer 1 expects:
+
+{ “message”: “What crop do you grow?” }
+
+But Developer 2 returns:
+
+{ “assistant_response”: { “text”: “Which crop do you grow?” } }
+
+Both developers may have working code, but their modules cannot
+communicate without changes.
+
+To prevent this, we will establish API contracts before parallel
+development.
+
+INITIAL API CONTRACT
+
+POST /api/v1/chat/message Purpose: Send a citizen message.
+
+GET /api/v1/chat/session/{id} Purpose: Retrieve conversation.
+
+POST /api/v1/chat/session Purpose: Create conversation.
+
+GET /api/v1/schemes Purpose: Retrieve available schemes.
+
+POST /api/v1/eligibility/evaluate Purpose: Evaluate potential
+eligibility.
+
+GET /api/v1/documents/{scheme_id} Purpose: Retrieve required documents.
+
+POST /api/v1/applications Purpose: Create application record.
+
+GET /api/v1/applications/{id} Purpose: Retrieve application details.
+
+POST /api/v1/applications/{id}/events Purpose: Record a status update.
+
+GET /api/v1/grievances/guidance Purpose: Retrieve grievance guidance.
+
+STANDARD CONVERSATION RESPONSE
+
+{ “session_id”: “session_001”, “message”: “Which crop do you grow?”,
+“language”: “mr”, “intent”: “crop_insurance”, “conversation_status”:
+“collecting_information”, “extracted_information”: { “land_area”: 2,
+“land_unit”: “acres” }, “missing_information”: [ “crop”, “district” ],
+“next_action”: “ask_question” }
+
+The frontend should display the message. The backend should maintain the
+session and collected information. The AI should produce structured
+information that follows the agreed schema.
+
+All API responses should use consistent naming, error handling and
+validation.
+
+IMPORTANT INTEGRATION PRINCIPLE
+
+One common contract, four implementations.
+
+Developer 1: Consumes the API. Developer 2: Implements the API.
+Developer 3: Produces structured AI output. Developer 4: Provides
+verified scheme data and rules.
+
+Everyone follows the same API and data contracts.
+
+I would document these contracts in docs/api-contracts/ and consider
+them frozen for each development milestone.
+
+9.  KNOWLEDGE AND ELIGIBILITY RULES
+
+This project deals with government benefits, legal information,
+agricultural insurance and cooperative services.
+
+We cannot allow the AI to make up rules.
+
+I would establish a strict separation between three things:
+
+AI Understands the citizen’s language and extracts information.
+
+Rule engine Evaluates structured eligibility requirements.
+
+Knowledge base Supplies verified government information and sources.
+
+Example:
+
+Citizen says: “माझ्याकडे दोन एकर जमीन आहे.”
+
+AI extracts:
+
+{ “land_area”: 2, “land_unit”: “acres” }
+
+The rule engine then uses the applicable scheme criteria to evaluate the
+collected information.
+
+The AI explains the result in simple language.
+
+The result should be one of: - Potentially eligible. - Not meeting a
+specified criterion. - Insufficient information.
+
+It must never claim that a government authority has officially approved
+eligibility.
+
+MANDATORY SCHEME RECORD STRUCTURE
+
+scheme_id: Unique identifier scheme_name: Official scheme name category:
+Agriculture, cooperative, insurance, etc. description: Verified
+description eligibility_rules: Structured eligibility conditions
+required_documents: Document requirements application_url: Official
+portal URL source_url: Supporting government source effective_from: Rule
+validity start effective_until: Rule validity end, where applicable
+last_verified_at: Last verification date jurisdiction: Applicable
+location
+
+My rule: No scheme data should enter the production knowledge base
+without a source and verification status.
+
+10. DATABASE ENTITIES TO FINALIZE
+
+We should agree on the core database structure before generating
+database code.
+
+Initial logical entities:
+
+1.  Citizen Session Temporary or persistent conversational session.
+
+2.  Citizen Information Structured information provided with consent.
+
+3.  Conversation Message Messages, language and conversation history.
+
+4.  Scheme Verified service and scheme records.
+
+5.  Eligibility Rule Structured evaluation criteria.
+
+6.  Document Requirement Required documents and preparation
+    instructions.
+
+7.  Application Case Citizen’s application journey.
+
+8.  Application Event Status history and next actions.
+
+9.  Grievance Guidance Issue categories and official escalation routes.
+
+10. Source Record Official sources and verification metadata.
+
+The initial application should not collect every possible personal
+detail.
+
+For example, Aadhaar numbers and other sensitive identifiers should not
+be requested simply because they might appear on a government form.
+Collect only what is necessary, explain the purpose and obtain consent.
+
+For the demonstration, use synthetic citizen profiles and fake
+application records.
+
+11. BROWSER EXTENSION PREREQUISITES
+
+This needs a separate technical boundary because browser automation can
+create significant problems if it is developed carelessly.
+
+Technology: JavaScript + Chrome Extension Manifest V3.
+
+I would initially support only:
+
+1.  A controlled demonstration form developed by our team.
+2.  A limited set of compatible fields.
+3.  Field-label recognition.
+4.  Mapping citizen information to supported fields.
+5.  Showing the proposed value before filling.
+6.  Citizen confirmation and correction.
+7.  Final review before any submission.
+
+We will NOT initially promise that the extension can work with every
+government portal.
+
+NON-NEGOTIABLE EXTENSION RULES
+
+-   No automatic submission.
+-   No unrestricted access to every website.
+-   No silent modification of application details.
+-   No unnecessary storage of sensitive citizen information.
+-   No assuming that every portal has the same HTML structure.
+-   No claiming successful form submission unless the official portal
+    confirms it.
+
+A browser extension is an assistant, not an authority.
+
+12. HARDWARE PREREQUISITES
+
+I would not spend money designing or manufacturing a custom kiosk at the
+beginning.
+
+Decision: Standard PC-based kiosk
+
+Use a normal computer with a touchscreen or large display, microphone
+and speakers.
+
+INITIAL HARDWARE CONFIGURATION
+
+Computer: Standard PC or laptop Display: 21–24 inch display, preferably
+touchscreen Microphone: USB microphone Speaker: External speaker
+Network: Internet connectivity Printer: Optional Power backup: UPS,
+where available
+
+For the initial demonstration, a laptop with an external microphone is
+enough.
+
+The kiosk will open the same web application in a full-screen controlled
+environment. The citizen should not see a normal developer desktop or
+need to navigate the operating system.
+
+Hardware procurement and custom kiosk enclosure design should be
+deferred until the software workflow is demonstrated.
+
+13. DEVELOPMENT SEQUENCE — WHAT MUST HAPPEN FIRST
+
+This is the sequence I would enforce. Four developers should not start
+generating their final modules simultaneously on day one.
+
+PHASE 0 — FOUNDATION AND AGREEMENT
+
+Must complete first: - Freeze technology stack. - Freeze colour
+palette. - Approve folder structure. - Approve database entities. -
+Approve API contracts. - Define module responsibilities. - Finalize one
+initial citizen journey.
+
+PHASE 1 — PROJECT SKELETON
+
+-   Create the shared repository.
+-   Set up React + Vite.
+-   Set up FastAPI.
+-   Connect the database.
+-   Create the basic navigation.
+-   Confirm frontend-backend communication.
+
+PHASE 2 — CORE CONVERSATIONAL WORKFLOW
+
+-   Build the chat interface.
+-   Establish session management.
+-   Implement one-question-at-a-time flow.
+-   Extract structured information.
+-   Save conversation state.
+
+PHASE 3 — SCHEME INTELLIGENCE
+
+-   Add verified scheme data.
+-   Implement eligibility evaluation.
+-   Show matching reasons.
+-   Show missing information.
+-   Add document checklist.
+
+PHASE 4 — APPLICATION ASSISTANCE
+
+-   Add official portal directory.
+-   Create a demonstration application form.
+-   Map citizen information to form fields.
+-   Add correction and review.
+-   Add explicit confirmation.
+
+PHASE 5 — POST-APPLICATION ASSISTANCE
+
+-   Create application records.
+-   Maintain status history.
+-   Add next-action guidance.
+-   Add grievance guidance.
+-   Distinguish real status integration from manually recorded updates.
+
+PHASE 6 — ADVANCED INTEGRATIONS
+
+-   Integrate BHASHINI.
+-   Develop browser extension.
+-   Configure kiosk mode.
+-   Test microphone, speakers and touch interaction.
+
+PHASE 7 — TESTING AND DEMONSTRATION
+
+-   Run complete citizen journeys.
+-   Test different regional-language expressions.
+-   Test missing and incorrect information.
+-   Test failed API responses.
+-   Test application review and confirmation.
+-   Test accessibility and usability.
+
+One important point: phases are development gates, not rules that
+developers cannot prepare their next module. They can research and
+create mockups in parallel, but integration depends on the previous
+shared contracts being stable.
+
+14. RULES FOR AI-ASSISTED DEVELOPMENT
+
+Since all four developers will use generative AI, I would establish a
+common AI development policy.
+
+Otherwise, there is a serious risk of having four different coding
+styles, four different naming conventions and incompatible
+implementations.
+
+A. SHARED CODING STANDARDS
+
+JavaScript variables: camelCase Python variables: snake_case Python
+classes: PascalCase React components: PascalCase CSS classes: kebab-case
+API routes: lowercase, versioned Database tables: consistent snake_case
+File names: consistent lowercase naming Component IDs: stable,
+meaningful names
+
+The exact naming convention must be frozen in a shared document and
+followed throughout the project.
+
+B. AI CODING RESTRICTIONS
+
+Every developer must follow these rules when asking an AI coding tool to
+generate code:
+
+1.  Read the existing project structure before creating files.
+2.  Never independently change the approved technology stack.
+3.  Never invent API endpoints, database fields or component names.
+4.  Never create duplicate files to solve an existing implementation
+    problem.
+5.  Never modify another developer’s module without coordination.
+6.  Never replace an entire working module just to implement a small
+    change.
+7.  Use existing design tokens and shared components.
+8.  Add proper input validation and error handling.
+9.  Never expose API keys or secrets in frontend code.
+10. Test generated code before committing it.
+
+Most important: AI-generated code is not automatically accepted code.
+
+The developer responsible for that module must understand what has been
+generated, know how to run it and be able to explain its logic.
+
+C. GIT AND COLLABORATION RULES
+
+Use this workflow:
+
+Main branch Stable integrated application.
+
+feature/frontend Developer 1.
+
+feature/backend Developer 2.
+
+feature/conversation Developer 3.
+
+feature/scheme-data Developer 4.
+
+Pull Request → Review → Integration → Main
+
+No one should directly push unfinished features into main.
+
+Every completed feature should have: - The files changed. - A
+description of its implementation. - Its dependencies. - Test results. -
+Any known limitations.
+
+15. DECISIONS THAT MUST BE MADE BEFORE CODING STARTS
+
+There are some things that cannot be left to individual developers or
+their AI tools.
+
+I would establish these as shared project-level decisions.
+
+Product scope: Which citizen journey is included in the initial
+demonstration?
+
+Target geography: Initial Maharashtra-focused deployment or another
+defined region?
+
+Languages: Initial supported languages.
+
+Scheme data: Official sources and verification method.
+
+AI provider: Model availability and integration method.
+
+Eligibility: Deterministic evaluation logic.
+
+UI: Palette, typography and component rules.
+
+Architecture: Folder structure and module boundaries.
+
+API: Request and response contracts.
+
+Database: Entities, relationships and naming.
+
+Security: Consent, data collection and access rules.
+
+Hardware: Standard PC-based kiosk.
+
+Extension: Initially supported test forms.
+
+Tracking: Actual integration or manually maintained updates.
+
+Testing: Citizen scenarios and acceptance criteria.
+
+TWO DECISIONS I WOULD DELIBERATELY DEFER
+
+1.  Final LLM model selection
+
+I would not select a model just because it performs well in an English
+chatbot demonstration.
+
+We should test candidate models using actual Marathi, Hindi and
+mixed-language citizen expressions, structured extraction accuracy,
+response latency and hardware/API constraints.
+
+2.  Live government portal automation
+
+Do not promise compatibility with every portal until we test the actual
+portal structure and establish what automation is permitted.
+
+These two decisions need evidence, not assumptions.
+
+16. DEFINE THE FIRST MVP PROPERLY
+
+This is where I would be particularly strict.
+
+The proposed system has a very large scope. Building all its features
+simultaneously with four beginners is a recipe for an impressive-looking
+but unreliable demonstration.
+
+I would initially target:
+
+INITIAL MVP SCOPE
+
+One complete citizen journey: Crop insurance assistance.
+
+Geography: Maharashtra-focused pilot.
+
+Languages: Marathi and English initially, with Hindi as the next
+language to validate.
+
+Interface: Responsive web application, also usable in a laptop-based
+kiosk demonstration.
+
+FUNCTIONAL COVERAGE
+
+1.  Citizen describes a crop insurance requirement.
+2.  Assistant asks relevant questions individually.
+3.  Citizen information is converted into structured data.
+4.  One verified crop insurance service is evaluated against applicable
+    rules.
+5.  System explains the potential match and required documents.
+6.  Citizen receives official application guidance.
+7.  Demonstration extension assists with a controlled form.
+8.  Citizen reviews and confirms information.
+9.  A demonstration application record is maintained.
+10. Citizen can view status history and grievance guidance.
+
+This does not mean the final product only supports crop insurance.
+
+It means we establish one properly working end-to-end journey before
+expanding into cooperative laws, PACS services, financial literacy and
+other government schemes.
+
+FEATURES I WOULD NOT PUT IN THE FIRST MVP
+
+Multiple independent AI agents: Unnecessary orchestration complexity.
+
+Full multilingual voice system: API access and language-quality testing.
+
+Android application: Web application already provides the initial
+citizen interface.
+
+Custom kiosk hardware: Standard PC is sufficient.
+
+Universal browser autofill: External portal differences.
+
+Live status tracking across all portals: Depends on actual supported
+integrations.
+
+Automated grievance filing everywhere: Requires verified departmental
+workflows.
+
+Advanced vector database: Not necessary for initial curated knowledge.
+
+Microservices: Adds deployment and integration overhead.
+
+The aim is not to reduce the vision. It is to avoid pretending
+unfinished capabilities already work.
+
+17. TESTING AND QUALITY PREREQUISITES
+
+Before declaring a module complete, I would require the following.
+
+CONVERSATIONAL AI TESTING
+
+-   Can it understand different ways of asking for the same service?
+-   Can it understand Marathi written in English script?
+-   Does it remember previously provided information?
+-   Does it avoid asking the same question repeatedly?
+-   Can the citizen correct an earlier answer?
+-   Does it recognize when information is insufficient?
+-   Does it avoid making up answers?
+
+SCHEME INTELLIGENCE TESTING
+
+-   Are the rules traceable to official sources?
+-   Does the system correctly identify missing information?
+-   Does it explain why a service was recommended?
+-   Does it distinguish potential eligibility from official approval?
+-   Does it account for rule validity dates?
+
+APPLICATION TESTING
+
+-   Are form fields mapped correctly?
+-   Can users correct an incorrectly extracted value?
+-   Is explicit confirmation required?
+-   Is the application reference number recorded correctly?
+-   Are unverified status updates clearly identified?
+
+ACCESSIBILITY TESTING
+
+-   Can someone use the application without typing?
+-   Are buttons large enough for touch?
+-   Are the questions understandable without technical knowledge?
+-   Does the kiosk work at an appropriate text size?
+-   Can users recover from an incorrect answer or interrupted session?
+
+DEFINITION OF DONE
+
+A feature is complete only when it:
+
+1.  Works with the integrated application.
+
+2.  Follows the approved design and technical standards.
+
+3.  Exchanges data through the agreed API.
+
+4.  Handles invalid inputs and errors.
+
+5.  Has been tested with realistic scenarios.
+
+6.  Has basic documentation.
+
+7.  Does not introduce regressions in other modules.
+
+8.  FINAL DECISIONS I WOULD FREEZE
+
+Architecture: Modular monolith Frontend: React + Vite Frontend language:
+JavaScript Styling: CSS with shared design tokens Backend: Python +
+FastAPI Database: SQLite for MVP Future database: PostgreSQL ORM:
+SQLAlchemy AI: Model-independent Python integration Eligibility:
+Deterministic rule engine Knowledge: Verified JSON/SQLite records Voice:
+BHASHINI integration Translation: BHASHINI / validated language
+processing Browser extension: JavaScript + Manifest V3 UI theme: Deep
+Navy + Teal + Amber Fonts: Noto Sans + Noto Sans Devanagari Version
+control: Git + GitHub API testing: Postman Initial deployment: Single
+backend and frontend application Hardware: Standard PC-based kiosk
+Initial demonstration: Maharashtra-focused crop insurance journey
+
+THE PROJECT’S DEVELOPMENT PRINCIPLE
+
+One architecture. One design system. One set of contracts. Four
+responsible developers.
+
+Every developer can use AI to accelerate development, but no developer
+or AI tool can independently change the project’s foundational
+decisions.
+
+MY FINAL RECOMMENDATION
+
+There are three things I would consider absolutely non-negotiable before
+writing the actual application code:
+
+First: The project must have one approved architecture, not four
+independently generated implementations.
+
+Second: We must have verified scheme data and a deterministic
+eligibility mechanism. A convincing chatbot that gives incorrect
+government information is a failed project.
+
+Third: The team must build one complete citizen journey before
+attempting to demonstrate every feature in the problem statement.
+
+This is the foundation I would approve as the technical lead.
+
+The next logical artifact would be a master development contract
+containing these frozen decisions, exact component names, class and ID
+conventions, API schemas, database contracts, folder ownership, and AI
+coding restrictions. That document would become the single source of
+truth for all four developers and their AI coding tools.

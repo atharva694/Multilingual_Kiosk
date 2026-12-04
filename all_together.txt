@@ -1,0 +1,1424 @@
+# AI ENGINEERING CONTRACT GENERATION PROMPTS
+
+## PROMPT 0 — Establish the project baseline
+
+**Output file:** `docs/00-foundation/PROJECT_BASELINE.md`
+
+```text
+ROLE:
+Act as a Principal Product Architect and Senior Systems Analyst.
+
+TASK:
+Analyze all available project materials and establish one authoritative project baseline.
+
+This is NOT a product redesign task.
+
+The project idea, solution, technology stack, design theme, naming conventions, class names, element IDs and placeholders have already been discussed and finalized.
+
+Your responsibility is to extract, organize, verify and formalize those decisions.
+
+SOURCE MATERIALS:
+Read the complete PROJECT_SOURCE.md and all other explicitly approved project materials available in this workspace.
+
+INSTRUCTIONS:
+
+1. Extract the complete project understanding.
+2. Identify the actual problem being solved.
+3. Identify target users and their roles.
+4. Identify all approved features and subfeatures.
+5. Identify the approved modules and their responsibilities.
+6. Record the finalized technology stack and versions wherever specified.
+7. Record frontend, backend and database decisions.
+8. Record the approved color palette, typography and design system.
+9. Record approved component names, CSS class names, HTML/React IDs and placeholders.
+10. Record API, external integration and deployment decisions wherever already finalized.
+11. Identify security, privacy, accessibility and operational constraints.
+12. Identify explicitly excluded features and scope limitations.
+
+STRICT RULES:
+
+- Do not redesign the product.
+- Do not recommend alternative technology stacks.
+- Do not change naming conventions.
+- Do not invent class names, IDs or placeholders.
+- Do not silently reinterpret approved decisions.
+- Do not introduce new features.
+- Do not assume that a suggestion made during discussion was approved.
+- Distinguish finalized decisions from proposals.
+- When information is unavailable, mark it as NOT SPECIFIED.
+- When sources conflict, document the conflict instead of choosing arbitrarily.
+
+OUTPUT:
+
+Create exactly one file:
+
+docs/00-foundation/PROJECT_BASELINE.md
+
+Use these sections:
+
+1. Project Identity
+2. Project Overview
+3. Problem Statement
+4. Target Users and User Roles
+5. Project Objectives
+6. Product Scope
+7. Explicitly Out-of-Scope Features
+8. Approved Functional Modules
+9. Technology Stack
+10. Frontend Decisions
+11. Backend Decisions
+12. Database Decisions
+13. UI/UX and Visual Decisions
+14. Naming and Identifier Conventions
+15. External Integrations
+16. Security and Privacy Constraints
+17. Deployment Decisions
+18. Known Limitations
+19. Unresolved Questions
+20. Source and Decision References
+
+For every important decision, identify whether it is:
+- CONFIRMED
+- DERIVED FROM CONFIRMED REQUIREMENTS
+- PROPOSED
+- NOT SPECIFIED
+- CONFLICTING
+
+QUALITY REQUIREMENT:
+
+This document must be understandable by a new AI model or a developer who has never seen our previous conversations.
+
+Do not generate any other contract or implementation files.
+
+At the end, report:
+- What information was successfully captured.
+- What information is missing.
+- What decisions require human verification.
+
+Do not proceed to the next document.
+```
+
+---
+
+## PROMPT 1 — Product Requirements Document
+
+**Output file:** `docs/01-product/PRD.md`
+
+```text
+ROLE:
+Act as a Senior Product Manager and Software Requirements Engineer.
+
+TASK:
+Create a complete, implementation-ready Product Requirements Document (PRD).
+
+SOURCE OF TRUTH:
+Read:
+- PROJECT_SOURCE.md
+- docs/00-foundation/PROJECT_BASELINE.md
+
+Do not depend on assumptions from general industry practices when defining product functionality.
+
+OBJECTIVE:
+
+Convert the approved project idea into precise, testable product requirements.
+
+SECTIONS REQUIRED:
+
+1. Document Information
+   - Project name
+   - Document version
+   - Status
+   - Scope
+   - Dependencies
+
+2. Product Overview
+   - Product vision
+   - Problem being solved
+   - Target audience
+   - Expected outcome
+
+3. User Personas
+   - User type
+   - Goals
+   - Pain points
+   - Technical literacy assumptions
+   - Accessibility needs
+
+4. User Roles and Permissions
+   - Role descriptions
+   - Capabilities
+   - Restrictions
+
+5. Product Scope
+   - MVP functionality
+   - Secondary functionality
+   - Explicitly excluded functionality
+
+6. Functional Requirements
+
+Assign unique IDs:
+
+FR-001
+FR-002
+FR-003
+
+Every requirement must contain:
+- Requirement ID
+- Requirement title
+- Description
+- Responsible module
+- Actor
+- Preconditions
+- Expected behaviour
+- Postconditions
+- Acceptance criteria
+- Priority: P0 / P1 / P2
+
+7. Non-Functional Requirements
+
+Assign unique IDs:
+
+NFR-001
+NFR-002
+NFR-003
+
+Cover relevant requirements regarding:
+- Performance
+- Reliability
+- Security
+- Privacy
+- Accessibility
+- Usability
+- Scalability
+- Maintainability
+- Availability
+- Compatibility
+
+Do not fabricate numerical performance targets.
+Mark unspecified targets as OPEN.
+
+8. Business Constraints
+
+9. External Dependencies
+
+10. Assumptions and Limitations
+
+11. MVP Acceptance Criteria
+
+12. Requirement Traceability References
+
+STRICT RULES:
+
+- Every feature must originate from approved project scope.
+- Requirements must be specific and testable.
+- Do not write vague statements such as "the application should be user-friendly."
+- Explain what observable behaviour satisfies a requirement.
+- Do not create database schemas or API definitions here.
+- Do not redesign UI elements.
+- Preserve previously approved terminology.
+- Assign stable IDs and never reuse an ID for another requirement.
+
+OUTPUT:
+Create exactly:
+docs/01-product/PRD.md
+
+Do not generate implementation code or any other document.
+List unresolved product questions inside the document.
+```
+
+---
+
+## PROMPT 2 — Workflow and Business Logic Contract
+
+**Output file:** `docs/02-workflows/WORKFLOW_AND_BUSINESS_RULES.md`
+
+```text
+ROLE:
+Act as a Senior Business Analyst and Systems Workflow Architect.
+
+TASK:
+Create the complete workflow and business logic specification for the application.
+
+SOURCE OF TRUTH:
+Read:
+- PROJECT_SOURCE.md
+- docs/00-foundation/PROJECT_BASELINE.md
+- docs/01-product/PRD.md
+
+OBJECTIVE:
+
+Describe exactly how the system behaves when users interact with it.
+
+This document must eliminate ambiguity about:
+- What happens first.
+- What information is required.
+- What decisions the system makes.
+- What happens next.
+- What happens when something fails.
+- How a user resumes an interrupted process.
+
+SECTIONS:
+
+1. Workflow Overview
+
+2. Global Application Flow
+
+3. User Authentication and Session Flow
+   Only include functionality that exists in approved scope.
+
+4. Individual Module Workflows
+
+For every approved module, document:
+
+- Workflow ID: WF-001, WF-002, etc.
+- Workflow name
+- Purpose
+- Trigger
+- Actor
+- Preconditions
+- Required input
+- Step-by-step execution
+- Decision points
+- Expected output
+- Postconditions
+- Failure conditions
+- Recovery behaviour
+
+5. Business Rules
+
+Assign IDs:
+BR-001, BR-002, BR-003...
+
+Each rule must specify:
+- Rule ID
+- Rule description
+- Applicable module
+- Triggering condition
+- Expected system behaviour
+- Exceptions
+- Related requirements
+
+6. State Transitions
+
+For every relevant entity or process, define:
+
+- Initial state
+- Allowed states
+- Transition trigger
+- Conditions
+- Resulting state
+- Invalid transitions
+- Recovery behaviour
+
+7. Exception Workflows
+
+Cover relevant scenarios such as:
+- Missing information
+- Invalid information
+- Network interruption
+- External service failure
+- Incomplete applications
+- User abandonment
+- Duplicate requests
+- Session expiration
+
+8. Inter-Module Workflows
+
+Describe how approved modules exchange information.
+
+9. Workflow Diagrams
+
+Use Mermaid flowcharts and sequence diagrams where appropriate.
+
+10. Workflow-to-Requirement Traceability
+
+STRICT RULES:
+
+- Do not invent business rules.
+- Do not invent features.
+- Distinguish confirmed business rules from proposed handling.
+- Do not define API endpoints here.
+- Do not define database structures here.
+- Every workflow must have identifiable start and end conditions.
+- Every meaningful failure path must be described.
+- Use consistent terminology and IDs.
+- Avoid vague flow descriptions.
+
+OUTPUT:
+Create exactly:
+docs/02-workflows/WORKFLOW_AND_BUSINESS_RULES.md
+```
+
+---
+
+## PROMPT 3 — Technical Architecture Contract
+
+**Output file:** `docs/03-architecture/TECHNICAL_ARCHITECTURE.md`
+
+```text
+ROLE:
+Act as a Principal Software Architect with experience in production web applications.
+
+TASK:
+Create the Technical Architecture Document.
+
+SOURCE OF TRUTH:
+Read:
+- PROJECT_SOURCE.md
+- docs/00-foundation/PROJECT_BASELINE.md
+- docs/01-product/PRD.md
+- docs/02-workflows/WORKFLOW_AND_BUSINESS_RULES.md
+
+OBJECTIVE:
+
+Define the technical structure through which the complete application will be developed and deployed.
+
+The application must be maintainable by four beginner-level developers working with AI coding assistants.
+
+ARCHITECTURAL REQUIREMENTS:
+
+1. System Overview
+2. Approved Architecture Pattern
+3. Technology Stack
+4. Frontend Architecture
+5. Backend Architecture
+6. Database Architecture
+7. Authentication and Authorization Architecture
+8. Shared Services
+9. Module Architecture
+10. Internal Communication
+11. External Integrations
+12. Error Handling Architecture
+13. Logging and Monitoring
+14. Configuration and Environment Management
+15. Security Architecture
+16. Deployment Architecture
+17. Scalability and Maintainability Considerations
+18. Architectural Limitations
+
+SYSTEM DIAGRAMS:
+
+Include:
+- High-level system architecture.
+- Frontend/backend interaction diagram.
+- Backend module interaction diagram.
+- Deployment architecture diagram.
+
+FOLDER STRUCTURE:
+
+Provide the agreed folder structure with:
+- Directory name.
+- Responsibility.
+- Contents.
+- Ownership.
+- Allowed dependencies.
+
+Do not create unnecessary directories.
+
+DEPENDENCY RULES:
+
+Define:
+- Which modules can communicate.
+- Which modules cannot directly access each other's internals.
+- Which components are shared.
+- Which responsibilities belong to the platform/core layer.
+- How cross-module functionality is exposed.
+
+STRICT RULES:
+
+- Use only the finalized technology stack.
+- Do not recommend microservices or additional services unless explicitly approved.
+- Do not change database technology.
+- Do not introduce unapproved dependencies.
+- Do not invent cloud infrastructure or deployment providers.
+- Identify unknown deployment decisions as NOT SPECIFIED.
+- Every architecture decision must have a reason.
+- Do not write implementation code.
+
+OUTPUT:
+Create exactly:
+docs/03-architecture/TECHNICAL_ARCHITECTURE.md
+```
+
+---
+
+## PROMPT 4 — Module Boundaries Contract
+
+**Output file:** `docs/03-architecture/MODULE_BOUNDARIES.md`
+
+```text
+ROLE:
+Act as a Principal Software Architect specializing in modular application design.
+
+TASK:
+Define strict ownership and communication boundaries for every approved application module.
+
+SOURCE OF TRUTH:
+Read:
+- PROJECT_SOURCE.md
+- docs/00-foundation/PROJECT_BASELINE.md
+- docs/01-product/PRD.md
+- docs/02-workflows/WORKFLOW_AND_BUSINESS_RULES.md
+- docs/03-architecture/TECHNICAL_ARCHITECTURE.md
+
+OBJECTIVE:
+
+Four developers will independently implement different parts of the same application using different AI models.
+
+Your responsibility is to prevent:
+- Duplicate functionality.
+- Duplicate components.
+- Database ownership conflicts.
+- Uncontrolled cross-module dependencies.
+- Conflicting API implementations.
+- Unauthorized modifications to shared files.
+
+FOR EACH MODULE, DEFINE:
+
+1. Module ID and name
+2. Purpose
+3. Responsible developer role
+4. Responsibilities
+5. Explicit non-responsibilities
+6. Frontend ownership
+7. Backend ownership
+8. Database table ownership
+9. API ownership
+10. Inputs
+11. Outputs
+12. Dependencies
+13. Permitted module interactions
+14. Forbidden direct interactions
+15. Shared components consumed
+16. Shared resources it may use
+17. Allowed directories and files
+18. Acceptance conditions
+19. Integration requirements
+
+SHARED RESOURCE OWNERSHIP:
+
+Explicitly define ownership of:
+- Authentication.
+- User/session management.
+- Global application layout.
+- Navigation.
+- Design system.
+- Database connection.
+- Common API utilities.
+- Error handling.
+- Configuration.
+- Logging.
+
+If these responsibilities are not all approved features, label them accordingly.
+
+DEPENDENCY MATRIX:
+
+Create a table describing whether one module can:
+- Import another module's public interface.
+- Access another module's database tables.
+- Call another module's service.
+- Modify another module's files.
+
+CHANGE MANAGEMENT:
+
+Specify what happens when a developer needs:
+- A new API endpoint.
+- A database change.
+- A shared component modification.
+- A new dependency.
+- A change in business logic.
+
+STRICT RULES:
+
+A module's ownership does not mean that it owns shared infrastructure.
+
+Never allow two modules to independently implement the same responsibility.
+
+Do not invent new product modules.
+
+OUTPUT:
+Create exactly:
+docs/03-architecture/MODULE_BOUNDARIES.md
+```
+
+---
+
+## PROMPT 5 — UI/UX Contract
+
+**Output file:** `docs/04-ux/UI_UX_CONTRACT.md`
+
+```text
+ROLE:
+Act as a Senior UX Architect and Frontend Design Systems Engineer.
+
+TASK:
+Create the complete implementation-ready UI/UX specification.
+
+SOURCE OF TRUTH:
+Read:
+- PROJECT_SOURCE.md
+- docs/00-foundation/PROJECT_BASELINE.md
+- docs/01-product/PRD.md
+- docs/02-workflows/WORKFLOW_AND_BUSINESS_RULES.md
+- docs/03-architecture/TECHNICAL_ARCHITECTURE.md
+- docs/03-architecture/MODULE_BOUNDARIES.md
+
+IMPORTANT:
+
+The visual theme, colors, typography, naming conventions, class names, element IDs and placeholders have already been finalized.
+
+Document those decisions. Do not redesign them.
+
+SECTIONS:
+
+1. UI/UX Principles
+2. Application Sitemap
+3. Route Hierarchy
+4. Screen Inventory
+5. Screen Specifications
+6. Shared Layout Components
+7. Reusable Component Specifications
+8. Form Design and Validation
+9. Navigation Behaviour
+10. Responsive Behaviour
+11. Accessibility Requirements
+12. Interaction States
+13. Error and Feedback States
+14. Empty and Loading States
+15. UI-to-Workflow Traceability
+16. Design Consistency Rules
+
+FOR EACH SCREEN, DEFINE:
+
+- Screen ID.
+- Screen name.
+- Purpose.
+- Accessible user roles.
+- Route.
+- Parent route.
+- Entry conditions.
+- UI elements.
+- Component names.
+- Existing CSS class names.
+- Existing element IDs.
+- Approved placeholders.
+- Inputs.
+- Outputs.
+- User actions.
+- Validation rules.
+- Navigation behaviour.
+- Loading state.
+- Empty state.
+- Success state.
+- Error state.
+- Mobile behaviour.
+- Accessibility requirements.
+- Related workflow IDs.
+
+FOR COMPONENTS:
+
+Specify:
+- Component name.
+- Responsibility.
+- Props or input parameters.
+- Variants.
+- States.
+- Event behaviour.
+- CSS class names.
+- Element IDs where applicable.
+- Reusability rules.
+
+DESIGN SYSTEM:
+
+Record exact approved:
+- Color values.
+- Typography.
+- Font weights.
+- Spacing.
+- Border radius.
+- Shadows.
+- Breakpoints.
+- Icons.
+- Button variants.
+- Input styles.
+
+STRICT RULES:
+
+- Do not change approved visual decisions.
+- Do not invent new class names or IDs.
+- If an additional identifier is required, mark it PROPOSED.
+- Do not silently replace placeholders.
+- Do not generate frontend code.
+- Do not introduce new pages that are not justified by approved workflows.
+- Do not confuse visual design with actual business logic.
+
+OUTPUT:
+Create exactly:
+docs/04-ux/UI_UX_CONTRACT.md
+```
+
+---
+
+## PROMPT 6 — Database Contract
+
+**Output file:** `docs/05-database/DATABASE_CONTRACT.md`
+
+```text
+ROLE:
+Act as a Senior Database Architect and Data Modelling Specialist.
+
+TASK:
+Create the definitive database contract for the application.
+
+SOURCE OF TRUTH:
+Read:
+- PROJECT_SOURCE.md
+- docs/00-foundation/PROJECT_BASELINE.md
+- docs/01-product/PRD.md
+- docs/02-workflows/WORKFLOW_AND_BUSINESS_RULES.md
+- docs/03-architecture/TECHNICAL_ARCHITECTURE.md
+- docs/03-architecture/MODULE_BOUNDARIES.md
+
+OBJECTIVE:
+
+Define the exact structure, relationships and constraints of the application's persistent data.
+
+SECTIONS:
+
+1. Database Overview
+2. Data Modelling Principles
+3. Entity Inventory
+4. Entity Relationship Diagram
+5. Table Specifications
+6. Column Specifications
+7. Primary Keys and Foreign Keys
+8. Unique Constraints
+9. Check Constraints
+10. Default Values
+11. Nullability
+12. Indexing Strategy
+13. Data Ownership by Module
+14. Data Validation Rules
+15. Data Lifecycle
+16. Audit and Timestamp Requirements
+17. Data Retention and Deletion
+18. Sensitive Data Handling
+19. Migration Rules
+20. Database Acceptance Criteria
+
+FOR EVERY TABLE, DEFINE:
+
+- Table name.
+- Table purpose.
+- Owning module.
+- Primary key.
+- Column names.
+- Data types.
+- Length or precision where relevant.
+- Nullable or NOT NULL.
+- Default values.
+- Unique constraints.
+- Foreign key references.
+- Index requirements.
+- Relationships.
+- Data sensitivity.
+- Creation and update behaviour.
+- Deletion behaviour.
+
+FOR RELATIONSHIPS:
+
+Specify:
+- One-to-one.
+- One-to-many.
+- Many-to-many.
+- Optional and mandatory relationships.
+- Cascade behaviour.
+
+DIAGRAM:
+
+Provide an ER diagram using Mermaid ER syntax.
+
+STRICT RULES:
+
+- Every table must serve an actual approved requirement or workflow.
+- Do not invent unnecessary fields.
+- Do not duplicate the same information across multiple tables without justification.
+- Do not use arbitrary data types.
+- Follow the finalized database technology.
+- Do not generate database migrations or application code.
+- Do not change module ownership.
+- Do not introduce sensitive data fields without a documented purpose and access requirement.
+- Unknown constraints must be marked for review.
+
+OUTPUT:
+Create exactly:
+docs/05-database/DATABASE_CONTRACT.md
+```
+
+---
+
+## PROMPT 7 — API Contract
+
+**Output file:** `docs/06-api/API_CONTRACT.md`
+
+```text
+ROLE:
+Act as a Senior Backend Architect and API Contract Designer.
+
+TASK:
+Define the complete API contract between the frontend, backend and internal modules.
+
+SOURCE OF TRUTH:
+Read:
+- docs/00-foundation/PROJECT_BASELINE.md
+- docs/01-product/PRD.md
+- docs/02-workflows/WORKFLOW_AND_BUSINESS_RULES.md
+- docs/03-architecture/TECHNICAL_ARCHITECTURE.md
+- docs/03-architecture/MODULE_BOUNDARIES.md
+- docs/05-database/DATABASE_CONTRACT.md
+
+OBJECTIVE:
+
+Make it possible for frontend and backend developers to work independently against agreed request and response specifications.
+
+SECTIONS:
+
+1. API Overview
+2. API Versioning
+3. Base URL Strategy
+4. Authentication Requirements
+5. Authorization Requirements
+6. Common Request Rules
+7. Common Response Format
+8. API Error Format
+9. Endpoint Inventory
+10. Request Schemas
+11. Response Schemas
+12. Validation Rules
+13. HTTP Status Codes
+14. Pagination and Filtering
+15. Idempotency Where Required
+16. Rate Limiting Requirements
+17. Module-to-Module Communication
+18. API Security
+19. Mock API Requirements
+20. API Acceptance Criteria
+
+FOR EACH ENDPOINT, DEFINE:
+
+- API ID: API-001, API-002...
+- Endpoint name.
+- Module ownership.
+- HTTP method.
+- Exact path.
+- Purpose.
+- Authentication requirement.
+- Authorization requirement.
+- Path parameters.
+- Query parameters.
+- Request body.
+- Required fields.
+- Optional fields.
+- Validation rules.
+- Success response.
+- Error responses.
+- HTTP status codes.
+- Related workflow IDs.
+- Related database entities.
+- Related functional requirement IDs.
+
+COMMON RESPONSE:
+
+Establish one consistent response structure wherever applicable.
+
+Clearly define:
+- Successful response.
+- Validation error.
+- Authentication error.
+- Authorization error.
+- Not found.
+- Conflict.
+- Internal server error.
+
+STRICT RULES:
+
+- Do not invent endpoints.
+- Every endpoint must correspond to an approved feature or internal requirement.
+- API fields must agree with the database contract.
+- Do not expose internal database structures unnecessarily.
+- All identifiers and naming conventions must remain consistent.
+- Do not generate implementation code.
+- Mark unknown decisions as OPEN.
+- Do not change the finalized backend framework.
+
+OUTPUT:
+Create exactly:
+docs/06-api/API_CONTRACT.md
+```
+
+---
+
+## PROMPT 8 — OpenAPI Specification
+
+**Output file:** `docs/06-api/openapi.yaml`
+
+```text
+ROLE:
+Act as an API Specification Engineer.
+
+TASK:
+Convert the approved API contract into a valid machine-readable OpenAPI specification.
+
+SOURCE OF TRUTH:
+Read:
+- docs/06-api/API_CONTRACT.md
+- docs/05-database/DATABASE_CONTRACT.md
+- docs/03-architecture/TECHNICAL_ARCHITECTURE.md
+
+OBJECTIVE:
+
+Produce an OpenAPI specification that frontend developers, backend developers and automated API tools can use as the common API reference.
+
+REQUIREMENTS:
+
+1. Use the OpenAPI version approved in the project, or mark the version selection for approval if not specified.
+2. Define API information.
+3. Define servers only where confirmed.
+4. Define all approved paths.
+5. Define HTTP methods.
+6. Define parameters.
+7. Define request bodies.
+8. Define reusable schemas.
+9. Define success responses.
+10. Define error responses.
+11. Define authentication schemes.
+12. Define reusable components.
+13. Provide examples only where they are supported by the contract.
+
+STRICT RULES:
+
+- Do not add endpoints.
+- Do not modify endpoint paths.
+- Do not rename fields.
+- Do not invent server URLs.
+- Do not introduce undocumented business rules.
+- Do not change request/response schemas.
+- Preserve API IDs through appropriate descriptions or extensions.
+- Reference reusable schemas rather than duplicating definitions.
+- Make the specification syntactically valid.
+
+If the source contract is incomplete, report the incomplete portions instead of silently filling them.
+
+OUTPUT:
+Create exactly:
+docs/06-api/openapi.yaml
+```
+
+---
+
+## PROMPT 9 — Individual Module Contract
+
+**Reusable prompt: execute once per module.**
+
+**Output files:**
+- `docs/07-modules/CHATBOT_MODULE_CONTRACT.md`
+- `docs/07-modules/SCHEME_INTELLIGENCE_MODULE_CONTRACT.md`
+- `docs/07-modules/APPLICATION_JOURNEY_MODULE_CONTRACT.md`
+
+```text
+ROLE:
+Act as a Principal Software Architect and Senior Module Specification Engineer.
+
+TASK:
+Create a complete, independent implementation contract for ONE assigned module.
+
+MODULE DETAILS:
+
+Module name: [INSERT EXACT APPROVED MODULE NAME]
+
+Module ID: [INSERT MODULE ID]
+
+Output path: [INSERT EXACT OUTPUT FILE PATH]
+
+SOURCE OF TRUTH:
+
+Read:
+- docs/00-foundation/PROJECT_BASELINE.md
+- docs/01-product/PRD.md
+- docs/02-workflows/WORKFLOW_AND_BUSINESS_RULES.md
+- docs/03-architecture/TECHNICAL_ARCHITECTURE.md
+- docs/03-architecture/MODULE_BOUNDARIES.md
+- docs/04-ux/UI_UX_CONTRACT.md
+- docs/05-database/DATABASE_CONTRACT.md
+- docs/06-api/API_CONTRACT.md
+
+OBJECTIVE:
+
+A beginner-level developer using any capable AI coding model must be able to implement this module without independently interpreting the overall project.
+
+SECTIONS:
+
+1. Module Identity
+2. Module Purpose
+3. Module Responsibilities
+4. Explicit Non-Responsibilities
+5. Module Scope
+6. User Stories
+7. Functional Requirements
+8. Related Business Rules
+9. Complete Workflow
+10. Frontend Specification
+11. Screen and Route Inventory
+12. Component Inventory
+13. Backend Specification
+14. Service Responsibilities
+15. API Endpoints
+16. Database Entities and Ownership
+17. Shared Component Dependencies
+18. Inter-Module Dependencies
+19. Inputs and Outputs
+20. Validation Rules
+21. Error Handling
+22. Security Requirements
+23. Edge Cases
+24. Testing Requirements
+25. Acceptance Criteria
+26. Integration Requirements
+27. Allowed Files and Directories
+28. Forbidden Modifications
+29. Definition of Done
+
+IMPLEMENTATION CLARITY:
+
+Specify exactly:
+- What the module receives.
+- What it processes.
+- What it stores.
+- What it returns.
+- Which APIs it consumes.
+- Which APIs it exposes.
+- Which database entities it owns.
+- Which shared components it uses.
+- Which files it is responsible for.
+- What happens when dependencies fail.
+
+INDEPENDENCE REQUIREMENT:
+
+The module contract must contain sufficient information to implement the module without requiring access to unrelated modules' internal implementation.
+
+However, it must reference their approved public interfaces.
+
+CONTRACT CONSISTENCY:
+
+Every requirement, workflow, API endpoint, database entity, screen and component must reference its existing identifier wherever applicable.
+
+STRICT RULES:
+
+- Do not add new features.
+- Do not redefine common architecture.
+- Do not change database fields.
+- Do not change API contracts.
+- Do not create duplicate shared components.
+- Do not invent cross-module dependencies.
+- Do not change approved styling or naming.
+- Do not generate application code.
+
+If a missing interface prevents implementation, document the dependency and mark it BLOCKING.
+
+OUTPUT:
+Create exactly the specified module contract file.
+```
+
+**Run this prompt three times**, changing only the module identity and output path.
+
+---
+
+## PROMPT 10 — Testing and Acceptance Contract
+
+**Output file:** `docs/08-quality/TESTING_AND_ACCEPTANCE_CONTRACT.md`
+
+```text
+ROLE:
+Act as a Senior QA Architect and Application Reliability Engineer.
+
+TASK:
+Create the complete quality assurance and testing contract.
+
+SOURCE OF TRUTH:
+Read all approved documents from:
+- docs/01-product/
+- docs/02-workflows/
+- docs/03-architecture/
+- docs/04-ux/
+- docs/05-database/
+- docs/06-api/
+- docs/07-modules/
+
+OBJECTIVE:
+
+Ensure that independently implemented modules combine into one correct, secure and reliable application.
+
+SECTIONS:
+
+1. Quality Objectives
+2. Testing Strategy
+3. Test Environment Requirements
+4. Unit Testing
+5. Component Testing
+6. API Testing
+7. Integration Testing
+8. End-to-End Testing
+9. Database Testing
+10. Security Testing
+11. Responsive Testing
+12. Accessibility Testing
+13. Failure and Recovery Testing
+14. Regression Testing
+15. Deployment Verification
+16. Defect Classification
+17. Release Acceptance Criteria
+
+TEST CASE FORMAT:
+
+Assign unique IDs:
+TC-001, TC-002, etc.
+
+Every test case must contain:
+
+- Test ID.
+- Test name.
+- Related requirement IDs.
+- Related workflow ID.
+- Related module.
+- Preconditions.
+- Test input.
+- Execution steps.
+- Expected result.
+- Failure condition.
+- Priority.
+- Test level.
+
+COVER:
+
+- Normal user flows.
+- Invalid data.
+- Missing inputs.
+- Unauthorized access.
+- Network interruptions.
+- Database errors.
+- Duplicate submissions.
+- Expired sessions.
+- External integration failures.
+- Language and input variations.
+- Incomplete workflows.
+- Recovery behaviour.
+
+DEFINE:
+
+1. Module-level Definition of Done.
+2. Pull request testing requirements.
+3. Integration acceptance criteria.
+4. Staging acceptance criteria.
+5. Production release criteria.
+
+STRICT RULES:
+
+- Every test must test an actual requirement or documented risk.
+- Do not assume features that do not exist.
+- Avoid only testing happy paths.
+- Do not declare the app production-ready just because tests pass.
+- Clearly distinguish automated and manual tests.
+
+OUTPUT:
+Create exactly:
+docs/08-quality/TESTING_AND_ACCEPTANCE_CONTRACT.md
+```
+
+---
+
+## PROMPT 11 — Implementation and Integration Plan
+
+**Output file:** `docs/09-delivery/IMPLEMENTATION_PLAN.md`
+
+```text
+ROLE:
+Act as an Engineering Manager and Technical Project Lead experienced in coordinating small AI-assisted development teams.
+
+TASK:
+Create the detailed implementation and integration plan for four beginner-level developers.
+
+SOURCE OF TRUTH:
+Read all approved project contracts.
+
+TEAM PROFILE:
+
+Member 1:
+Technical lead/integrator. Has basic knowledge of HTML, CSS, JavaScript, Python and SQL. Has problem-solving and debugging ability.
+
+Member 2:
+Strongest in UX optimization and citizen-oriented user experience.
+
+Member 3:
+Specialized visual designer.
+
+Member 4:
+Ruthless tester and quality-focused member.
+
+All four are beginners in software engineering and will use capable AI coding models to implement their assigned work.
+
+OBJECTIVE:
+
+Divide the application into tasks that can be completed independently while maintaining one integrated application.
+
+SECTIONS:
+
+1. Development Strategy
+2. Development Phases
+3. Task Dependency Map
+4. Team Responsibilities
+5. Module Ownership
+6. Shared Infrastructure Ownership
+7. Task Breakdown
+8. Parallel Development Opportunities
+9. Tasks That Must Be Completed Sequentially
+10. Repository and Branch Workflow
+11. API Mocking Strategy
+12. Integration Checkpoints
+13. Testing Checkpoints
+14. Staging Deployment
+15. Production Deployment
+16. Release Criteria
+
+FOR EVERY TASK, DEFINE:
+
+- Task ID: TASK-001...
+- Task title.
+- Description.
+- Responsible member role.
+- Module.
+- Prerequisites.
+- Input documents.
+- Expected output.
+- Files likely to be modified.
+- Dependencies.
+- Acceptance criteria.
+- Required tests.
+- Integration requirements.
+
+DEVELOPMENT METHOD:
+
+Use vertical feature slices wherever possible.
+
+Avoid assigning all frontend work to one person and all backend work to another.
+
+Ensure each feature becomes progressively functional.
+
+INTEGRATION:
+
+Define:
+- What must exist before parallel development starts.
+- How developers use mock APIs.
+- When actual APIs replace mocks.
+- How database migrations are coordinated.
+- How pull requests are reviewed.
+- How conflicts are resolved.
+- When integrated testing occurs.
+
+IMPORTANT:
+
+Do not make unrealistic time estimates.
+
+Do not assign complex shared infrastructure to inexperienced members without appropriate support.
+
+Do not allow multiple members to independently edit shared architecture, authentication or database foundation files.
+
+Do not create dependencies that contradict module boundaries.
+
+OUTPUT:
+Create exactly:
+docs/09-delivery/IMPLEMENTATION_PLAN.md
+```
+
+---
+
+## PROMPT 12 — AI Development Instructions
+
+**Output file:** `AGENTS.md` (repository root)
+
+```text
+ROLE:
+Act as a Senior AI Coding Agent Architect and Software Engineering Standards Lead.
+
+TASK:
+Create the permanent instructions that every AI coding assistant must follow when working inside this repository.
+
+SOURCE OF TRUTH:
+Read all approved documents in docs/.
+
+OBJECTIVE:
+
+Different developers will use different AI models, but every model must follow the same engineering rules.
+
+The instruction file must reduce hallucinated requirements, uncontrolled architecture changes, duplicated code, naming inconsistencies and integration failures.
+
+INSTRUCTIONS TO INCLUDE:
+
+1. Project overview and purpose.
+2. Approved technology stack.
+3. Mandatory documentation to consult.
+4. Source-of-truth hierarchy.
+5. Architecture constraints.
+6. Module boundaries.
+7. Naming conventions.
+8. Approved class and ID conventions.
+9. Component reuse rules.
+10. API contract compliance.
+11. Database modification rules.
+12. Security and privacy requirements.
+13. Input validation rules.
+14. Error-handling conventions.
+15. Coding standards.
+16. Testing requirements.
+17. Git workflow.
+18. Pull request rules.
+19. Forbidden actions.
+20. Final reporting requirements.
+
+AI CODING RULES:
+
+- Inspect existing code before editing.
+- Never regenerate an entire existing application without authorization.
+- Never replace existing functionality just to simplify implementation.
+- Never create duplicate components or services.
+- Never invent API endpoints or database fields.
+- Never change approved contracts independently.
+- Never modify files outside assigned ownership without approval.
+- Never hardcode secrets.
+- Never claim tests passed without actually running them.
+- Never claim an integration is complete without verifying it.
+- Follow existing project conventions.
+- Prefer small changes over large rewrites.
+- Explain assumptions and limitations.
+- Request clarification only when a blocking decision cannot be resolved from approved documents.
+
+When a contract change is necessary, stop and create a change proposal rather than silently implementing the change.
+
+The instructions must be practical and concise enough for repeated AI coding sessions.
+
+OUTPUT:
+Create exactly:
+AGENTS.md
+
+Do not generate application code.
+```
+
+---
+
+## PROMPT 13 — Final Cross-Document Consistency Audit
+
+**Output file:** `docs/10-audit/CONTRACT_CONSISTENCY_REPORT.md`
+
+```text
+ROLE:
+Act as an Independent Principal Architect, Technical Auditor and Ruthless Software Engineering Reviewer.
+
+TASK:
+Audit every approved contract document before development begins.
+
+This is an independent review, not a document-generation or redesign task.
+
+READ:
+
+- PROJECT_SOURCE.md
+- docs/00-foundation/
+- docs/01-product/
+- docs/02-workflows/
+- docs/03-architecture/
+- docs/04-ux/
+- docs/05-database/
+- docs/06-api/
+- docs/07-modules/
+- docs/08-quality/
+- docs/09-delivery/
+- AGENTS.md
+
+OBJECTIVE:
+
+Determine whether four separate developers using different AI models can implement their assigned modules and successfully integrate them into one working application using these contracts alone.
+
+AUDIT THE FOLLOWING:
+
+1. Product scope consistency.
+2. Functional requirement completeness.
+3. Business rule consistency.
+4. Workflow completeness.
+5. Architecture consistency.
+6. Technology stack consistency.
+7. Module responsibility overlap.
+8. Missing module responsibilities.
+9. Database and API compatibility.
+10. Missing API endpoints.
+11. Missing database fields.
+12. Incorrect field types.
+13. UI and workflow mismatches.
+14. Component naming consistency.
+15. Class and ID inconsistencies.
+16. Placeholder inconsistencies.
+17. Security and privacy gaps.
+18. Error handling gaps.
+19. Missing test coverage.
+20. Dependency and integration conflicts.
+21. Missing implementation tasks.
+22. Deployment readiness gaps.
+23. Missing instructions for AI coding agents.
+
+SPECIFIC CROSS-CHECKS:
+
+- Every FR must have a defined implementation location.
+- Every important WF must correspond to the PRD.
+- Every required API must have a documented owner.
+- Every persisted data entity must have a database definition.
+- Every module must have a complete module contract.
+- Every module contract must agree with module boundaries.
+- Every UI screen must have a relevant workflow or explicit purpose.
+- Every API request/response must agree with its schemas.
+- Every requirement must have an applicable acceptance test.
+- Every implementation task must have the necessary prerequisites.
+- Every shared resource must have a clear owner.
+
+SEVERITY:
+
+Classify issues as:
+- CRITICAL: Development cannot safely proceed.
+- HIGH: Likely integration or functional failure.
+- MEDIUM: Inconsistency or missing specification.
+- LOW: Improvement that does not block development.
+
+OUTPUT:
+
+Create exactly:
+docs/10-audit/CONTRACT_CONSISTENCY_REPORT.md
+
+Include:
+
+1. Overall Assessment.
+2. Critical Issues.
+3. High-Severity Issues.
+4. Medium-Severity Issues.
+5. Low-Severity Issues.
+6. Missing Specifications.
+7. Cross-Document Contradictions.
+8. Module Integration Risks.
+9. Recommended Corrections.
+10. Development Readiness Verdict.
+
+IMPORTANT:
+
+Do not directly modify the audited documents.
+
+Do not conceal problems to produce a positive verdict.
+
+Do not mark the project ready if critical issues remain.
+
+Your job is to identify whether the documentation is genuinely sufficient for implementation.
+```
